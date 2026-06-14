@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Detalle de {{ object.username }}</h3>
+<ul class="list-group">
+    <li class="list-group-item"><strong>Email:</strong> {{ object.email }}</li>
+    <li class="list-group-item"><strong>Nombre:</strong> {{ object.first_name }} {{ object.last_name }}</li>
+</ul>
+<a href="{% url 'home' %}" class="btn btn-link mt-3">Volver</a>
+{% endblock %}
