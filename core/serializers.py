@@ -1,31 +1,27 @@
-from django.contrib.auth import get_user_model
+# core/serializers.py
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework import serializers
+from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
-class UserSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, required=True)
+# 1. Enseña a JWT a usar el Email en lugar del Username para iniciar sesión
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    username_field = User.USERNAME_FIELD
 
+# 2. Serializador para el CRUD de tus Usuarios de Apuestas
+class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'password', 'is_staff', 'is_active')
-        read_only_fields = ('id', 'is_staff', 'is_active')
+        fields = ['id', 'username', 'email', 'saldo', 'password']
+        extra_kwargs = {
+            'password': {'write_only': True} # La contraseña no se mostrará al hacer GET
+        }
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
-
-    def update(self, instance, validated_data):
-        password = validated_data.pop('password', None)
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        if password:
-            instance.set_password(password)
-        instance.save()
-        return instance
-
-from .models import Todo
-
-class TodoSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Todo
-        fields = ('id', 'title', 'completed', 'created_at')
+        # Encripta la contraseña de forma segura al crear un usuario en el CRUD
+        password = validated_data.pop('password')
+        user = User(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user

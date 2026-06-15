@@ -1,16 +1,26 @@
 # core/urls.py
-from django.urls import path
-from .views import (
-    LoginView, HomeView,
-    UserCreateView, UserUpdateView, UserDeleteView, UserDetailView,
-)
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import UserViewSet, LoginView, HomeView
+
+# 1. Creamos el router de Django Rest Framework
+router = DefaultRouter()
+
+# 2. Registramos el CRUD de usuarios en la API
+# Esto genera automáticamente rutas como:
+# GET /api/users/          -> Listar usuarios
+# POST /api/users/         -> Crear usuario
+# GET /api/users/<id>/     -> Ver un usuario
+# PUT/PATCH /api/users/<id>/ -> Actualizar usuario
+# DELETE /api/users/<id>/  -> Borrar usuario
+router.register(r'users', UserViewSet, basename='user')
 
 urlpatterns = [
-    # Web routes (no prefix needed)
+    # --- Rutas de la API ---
+    # Incluimos las rutas del CRUD bajo el prefijo 'api/'
+    path('api/', include(router.urls)),
+
+    # --- Rutas Web (HTML) ---
     path('login/', LoginView.as_view(), name='login'),
     path('', HomeView.as_view(), name='home'),
-    path('users/create/', UserCreateView.as_view(), name='user-create'),
-    path('users/<int:pk>/edit/', UserUpdateView.as_view(), name='user-update'),
-    path('users/<int:pk>/delete/', UserDeleteView.as_view(), name='user-delete'),
-    path('users/<int:pk>/', UserDetailView.as_view(), name='user-detail'),
 ]
